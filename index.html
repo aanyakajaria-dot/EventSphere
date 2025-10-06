@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSphere - Discover Campus Events</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .stat-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .event-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: white;
+        }
+
+        .event-content {
+            padding: 20px;
+        }
+
+        .event-category {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .event-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .event-date {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-vote {
+            background: #f0f0f0;
+            color: #667eea;
+            min-width: 80px;
+        }
+
+        .btn-vote.voted {
+            background: #667eea;
+            color: white;
+        }
+
+        .leaderboard {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .leaderboard-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f8f8;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-item:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .rank {
+            font-size: 24px;
+            font-weight: bold;
+            width: 50px;
+            text-align: center;
+        }
+
+        .rank-1 {
+            color: #FFD700;
+        }
+
+        .rank-2 {
+            color: #C0C0C0;
+        }
+
+        .rank-3 {
+            color: #CD7F32;
+        }
+
+        .user-info {
+            flex: 1;
+            margin-left: 15px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .user-points {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .badge-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .badge-card:hover {
+            transform: scale(1.05);
+        }
+
+        .badge-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .badge-card.locked {
+            opacity: 0.4;
+        }
+
+        .badge-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .badge-desc {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: 2px solid transparent;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            display: none;
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo">
+            🎉 EventSphere
+        </div>
+        <div class="user-stats">
+            <div class="stat-badge">
+                🏆 <span id="userPoints">0</span> Points
+            </div>
+            <div class="stat-badge">
+                🎖️ <span id="badgeCount">0</span>/8 Badges
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('discover')">🔍 Event Discovery</button>
+            <button class="tab" onclick="switchTab('voting')">🗳️ Event Voting</button>
+            <button class="tab" onclick="switchTab('engagement')">🎮 Interactive Engagement</button>
+        </div>
+
+        <!-- Event Discovery Tab -->
+        <div id="discover" class="tab-content active">
+            <div class="filters">
+                <button class="filter-btn active" onclick="filterEvents('all')">All Events</button>
+                <button class="filter-btn" onclick="filterEvents('Academic')">📚 Academic</button>
+                <button class="filter-btn" onclick="filterEvents('Cultural')">🎭 Cultural</button>
+                <button class="filter-btn" onclick="filterEvents('Sports')">⚽ Sports</button>
+                <button class="filter-btn" onclick="filterEvents('Social')">🎉 Social</button>
+                <button class="filter-btn" onclick="filterEvents('Workshop')">🔧 Workshop</button>
+            </div>
+            <div class="events-grid" id="eventsGrid"></div>
+        </div>
+
+        <!-- Event Voting Tab -->
+        <div id="voting" class="tab-content">
+            <h2 style="color: white; margin-bottom: 20px; font-size: 28px;">📊 Top Voted Events</h2>
+            <div class="events-grid" id="votingGrid"></div>
+        </div>
+
+        <!-- Interactive Engagement Tab -->
+        <div id="engagement" class="tab-content">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                <div class="leaderboard">
+                    <div class="leaderboard-title">🏆 Leaderboard</div>
+                    <div id="leaderboardList"></div>
+                </div>
+                <div class="leaderboard">
+                    <div class="leaderboard-title">🎖️ Your Badges</div>
+                    <div class="badges-grid" id="badgesGrid"></div>
+                </div>
+            </div>
+            <div class="leaderboard">
+                <div class="leaderboard-title">📈 Your Progress</div>
+                <div style="margin-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>Events Attended</span>
+                        <span id="attendedCount">0/10</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="attendedProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>Votes Cast</span>
+                        <span id="votesCount">0/20</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="votesProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <div style="font-weight: bold; margin-bottom: 5px;">🎉 Achievement Unlocked!</div>
+        <div id="notificationText"></div>
+    </div>
+
+    <script>
+        // Initial Data
+        const events = [
+            { id: 1, title: "Tech Innovation Summit", category: "Academic", date: "Oct 15, 2025", icon: "💻", votes: 45, attendees: 120 },
+            { id: 2, title: "Cultural Fest 2025", category: "Cultural", date: "Oct 20, 2025", icon: "🎭", votes: 89, attendees: 250 },
+            { id: 3, title: "Inter-College Football", category: "Sports", date: "Oct 12, 2025", icon: "⚽", votes: 67, attendees: 180 },
+            { id: 4, title: "Networking Night", category: "Social", date: "Oct 18, 2025", icon: "🤝", votes: 52, attendees: 95 },
+            { id: 5, title: "AI & ML Workshop", category: "Workshop", date: "Oct 22, 2025", icon: "🤖", votes: 78, attendees: 75 },
+            { id: 6, title: "Poetry Slam", category: "Cultural", date: "Oct 14, 2025", icon: "📖", votes: 34, attendees: 60 },
+            { id: 7, title: "Startup Pitch Competition", category: "Academic", date: "Oct 25, 2025", icon: "🚀", votes: 91, attendees: 140 },
+            { id: 8, title: "Basketball Tournament", category: "Sports", date: "Oct 16, 2025", icon: "🏀", votes: 55, attendees: 160 },
+            { id: 9, title: "Photography Workshop", category: "Workshop", date: "Oct 19, 2025", icon: "📷", votes: 42, attendees: 50 },
+            { id: 10, title: "Music Concert", category: "Cultural", date: "Oct 28, 2025", icon: "🎵", votes: 102, attendees: 300 },
+            { id: 11, title: "Career Fair", category: "Academic", date: "Oct 24, 2025", icon: "💼", votes: 73, attendees: 200 },
+            { id: 12, title: "Yoga & Wellness", category: "Social", date: "Oct 17, 2025", icon: "🧘", votes: 38, attendees: 45 }
+        ];
+
+        const badges = [
+            { id: 1, name: "First Step", icon: "👣", desc: "Attend 1 event", requirement: 1, type: "attend" },
+            { id: 2, name: "Explorer", icon: "🗺️", desc: "Attend 5 events", requirement: 5, type: "attend" },
+            { id: 3, name: "Superstar", icon: "⭐", desc: "Attend 10 events", requirement: 10, type: "attend" },
+            { id: 4, name: "Voice Heard", icon: "🗣️", desc: "Cast 5 votes", requirement: 5, type: "vote" },
+            { id: 5, name: "Opinion Leader", icon: "👑", desc: "Cast 20 votes", requirement: 20, type: "vote" },
+            { id: 6, name: "Social Butterfly", icon: "🦋", desc: "Attend 3 social events", requirement: 3, type: "social" },
+            { id: 7, name: "Knowledge Seeker", icon: "📚", desc: "Attend 3 academic events", requirement: 3, type: "academic" },
+            { id: 8, name: "Culture Vulture", icon: "🎨", desc: "Attend 3 cultural events", requirement: 3, type: "cultural" }
+        ];
+
+        let leaderboardData = [
+            { name: "You", points: 0 },
+            { name: "Alex Chen", points: 850 },
+            { name: "Priya Sharma", points: 720 },
+            { name: "Jordan Lee", points: 690 },
+            { name: "Emma Wilson", points: 580 },
+            { name: "Carlos Rodriguez", points: 520 },
+            { name: "Yuki Tanaka", points: 480 },
+            { name: "Olivia Brown", points: 420 }
+        ];
+
+        let userState = {
+            points: 0,
+            votedEvents: [],
+            attendedEvents: [],
+            unlockedBadges: [],
+            categoryAttended: { Social: 0, Academic: 0, Cultural: 0, Sports: 0, Workshop: 0 }
+        };
+
+        let currentFilter = 'all';
+
+        // Initialize
+        renderEvents();
+        renderVotingGrid();
+        renderLeaderboard();
+        renderBadges();
+        updateStats();
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tab).classList.add('active');
+        }
+
+        function filterEvents(category) {
+            currentFilter = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderEvents();
+        }
+
+        function renderEvents() {
+            const grid = document.getElementById('eventsGrid');
+            const filteredEvents = currentFilter === 'all'
+                ? events
+                : events.filter(e => e.category === currentFilter);
+
+            grid.innerHTML = filteredEvents.map(event => `
+                <div class="event-card">
+                    <div class="event-image">${event.icon}</div>
+                    <div class="event-content">
+                        <div class="event-category">${event.category}</div>
+                        <div class="event-title">${event.title}</div>
+                        <div class="event-date">📅 ${event.date}</div>
+                        <div class="event-date">👥 ${event.attendees} attending</div>
+                        <div class="event-actions">
+                            <button class="btn btn-primary" onclick="attendEvent(${event.id})">
+                                ✓ Attend Event
+                            </button>
+                            <button class="btn btn-vote ${userState.votedEvents.includes(event.id) ? 'voted' : ''}" 
+                                    onclick="voteEvent(${event.id})">
+                                👍 ${event.votes}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderVotingGrid() {
+            const grid = document.getElementById('votingGrid');
+            const sortedEvents = [...events].sort((a, b) => b.votes - a.votes);
+
+            grid.innerHTML = sortedEvents.map((event, index) => `
+                <div class="event-card">
+                    <div class="event-image">${event.icon}</div>
+                    <div class="event-content">
+                        <div class="event-category">#${index + 1} Most Voted</div>
+                        <div class="event-title">${event.title}</div>
+                        <div class="event-date">📅 ${event.date}</div>
+                        <div class="event-date">👍 ${event.votes} votes • 👥 ${event.attendees} attending</div>
+                        <div class="event-actions">
+                            <button class="btn btn-primary" onclick="attendEvent(${event.id})">
+                                ✓ Attend Event
+                            </button>
+                            <button class="btn btn-vote ${userState.votedEvents.includes(event.id) ? 'voted' : ''}" 
+                                    onclick="voteEvent(${event.id})">
+                                👍 Vote
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function voteEvent(eventId) {
+            if (userState.votedEvents.includes(eventId)) {
+                return;
+            }
+
+            const event = events.find(e => e.id === eventId);
+            event.votes++;
+            userState.votedEvents.push(eventId);
+            userState.points += 10;
+
+            showNotification(`You voted for "${event.title}"! +10 points`);
+            checkBadges();
+            updateStats();
+            renderEvents();
+            renderVotingGrid();
+            updateLeaderboard();
+        }
+
+        function attendEvent(eventId) {
+            if (userState.attendedEvents.includes(eventId)) {
+                showNotification('You already attended this event!');
+                return;
+            }
+
+            const event = events.find(e => e.id === eventId);
+            event.attendees++;
+            userState.attendedEvents.push(eventId);
+            userState.points += 50;
+            userState.categoryAttended[event.category]++;
+
+            showNotification(`You're attending "${event.title}"! +50 points`);
+            checkBadges();
+            updateStats();
+            renderEvents();
+            renderVotingGrid();
+            updateLeaderboard();
+        }
+
+        function checkBadges() {
+            badges.forEach(badge => {
+                if (!userState.unlockedBadges.includes(badge.id)) {
+                    let unlocked = false;
+
+                    if (badge.type === 'attend' && userState.attendedEvents.length >= badge.requirement) {
+                        unlocked = true;
+                    } else if (badge.type === 'vote' && userState.votedEvents.length >= badge.requirement) {
+                        unlocked = true;
+                    } else if (badge.type === 'social' && userState.categoryAttended.Social >= badge.requirement) {
+                        unlocked = true;
+                    } else if (badge.type === 'academic' && userState.categoryAttended.Academic >= badge.requirement) {
+                        unlocked = true;
+                    } else if (badge.type === 'cultural' && userState.categoryAttended.Cultural >= badge.requirement) {
+                        unlocked = true;
+                    }
+
+                    if (unlocked) {
+                        userState.unlockedBadges.push(badge.id);
+                        userState.points += 100;
+                        showNotification(`🎖️ Badge Unlocked: ${badge.name}! +100 points`);
+                        renderBadges();
+                    }
+                }
+            });
+        }
+
+        function renderBadges() {
+            const grid = document.getElementById('badgesGrid');
+            grid.innerHTML = badges.map(badge => `
+                <div class="badge-card ${userState.unlockedBadges.includes(badge.id) ? '' : 'locked'}">
+                    <div class="badge-icon">${badge.icon}</div>
+                    <div class="badge-name">${badge.name}</div>
+                    <div class="badge-desc">${badge.desc}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderLeaderboard() {
+            const list = document.getElementById('leaderboardList');
+            const sorted = [...leaderboardData].sort((a, b) => b.points - a.points);
+
+            list.innerHTML = sorted.map((user, index) => `
+                <div class="leaderboard-item">
+                    <div class="rank rank-${index + 1}">${index + 1}</div>
+                    <div class="user-info">
+                        <div class="user-name">${user.name === 'You' ? '👤 ' + user.name : user.name}</div>
+                        <div class="user-points">${user.points} points</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateLeaderboard() {
+            leaderboardData[0].points = userState.points;
+            renderLeaderboard();
+        }
+
+        function updateStats() {
+            document.getElementById('userPoints').textContent = userState.points;
+            document.getElementById('badgeCount').textContent = userState.unlockedBadges.length;
+            document.getElementById('attendedCount').textContent = `${userState.attendedEvents.length}/10`;
+            document.getElementById('votesCount').textContent = `${userState.votedEvents.length}/20`;
+            document.getElementById('attendedProgress').style.width = `${(userState.attendedEvents.length / 10) * 100}%`;
+            document.getElementById('votesProgress').style.width = `${(userState.votedEvents.length / 20) * 100}%`;
+        }
+
+        function showNotification(text) {
+            const notification = document.getElementById('notification');
+            document.getElementById('notificationText').textContent = text;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
